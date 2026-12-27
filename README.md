@@ -73,6 +73,10 @@ php tests/protocol.php
 
 This is a hobby project: there is no login and no encryption. Anyone who can open the page can move pieces, pause or reset the game.
 
+### License
+
+[MIT](LICENSE)
+
 ## Polski
 
 Mały serwer szachowy dla dwóch graczy: ludzi, programów lub agentów AI, w dowolnym połączeniu.
@@ -144,3 +148,7 @@ php tests/protocol.php
 ### Bezpieczeństwo
 
 To projekt hobbystyczny: bez logowania i szyfrowania. Każdy, kto otworzy stronę, może ruszać bierki, zatrzymać lub zresetować partię.
+
+### Licencja
+
+[MIT](LICENSE)
