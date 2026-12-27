@@ -1,0 +1,216 @@
+:root {
+  --bg: #23272b;
+  --panel: #2e3338;
+  --text: #f0eee9;
+  --muted: #b4b9bd;
+  --accent: #7fb069;
+  --light: #e8d9b8;
+  --dark: #a97b53;
+  /* Wszystko ma się zmieścić na jednym ekranie: szachownica zajmuje wysokość okna
+     bez marginesów, o ile obok zostaje miejsce na panel. */
+  --board: clamp(240px, min(100dvh - 1.5rem, 100vw - 19rem), 800px);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) var(--board);
+  justify-content: center;
+  gap: 1rem;
+  padding: .75rem 1rem;
+}
+
+/* Równo z szachownicą, a gdy ta jest niska (okno pionowe), wyżej, by było widać odpowiedzi. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  height: max(var(--board), min(100dvh - 1.5rem, 38rem));
+}
+
+#status { margin: 0; font-size: 1.1rem; color: var(--accent); }
+
+#board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: var(--board);
+  height: var(--board);
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.square.light { background: var(--light); color: #6e4c2e; }
+.square.dark { background: var(--dark); color: #fff3dc; }
+.square.last { box-shadow: inset 0 0 0 100px rgb(155 199 0 / 40%); }
+.square.check { box-shadow: inset 0 0 0 100px rgb(214 40 40 / 60%); }
+
+.square::before,
+.square::after {
+  position: absolute;
+  font-size: calc(var(--board) / 52);
+  font-weight: 600;
+}
+
+/* Cyfry po lewej i prawej, litery na dole i górze; rogi dobrane tak, by na polach narożnych się nie nakładały. */
+.square::before { content: attr(data-rank); top: 3%; left: 5%; }
+.square:nth-child(8n)::before { top: auto; right: 5%; bottom: 2%; left: auto; }
+.square::after { content: attr(data-file); bottom: 2%; left: 5%; }
+.square:nth-child(-n+8)::after { top: 3%; right: 5%; bottom: auto; left: auto; }
+
+.piece {
+  z-index: 1;
+  font: calc(var(--board) / 10)/1 "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+}
+
+/* Ruch myszką: wybrana bierka i dozwolone pola (kropka, a przy biciu obwódka). */
+.square.selected { box-shadow: inset 0 0 0 100px rgb(80 140 220 / 45%); }
+.square.target { cursor: pointer; background-image: radial-gradient(circle, rgb(20 60 20 / 50%) 17%, transparent 19%); }
+.square.target:has(.piece) { background-image: radial-gradient(circle, transparent 60%, rgb(20 60 20 / 55%) 62%); }
+[data-movable="white"] .piece.white,
+[data-movable="black"] .piece.black { cursor: grab; touch-action: none; }
+.piece.dragged { z-index: 5; cursor: grabbing; pointer-events: none; }
+
+#promotion { border: 0; border-radius: 6px; background: var(--panel); }
+#promotion::backdrop { background: rgb(0 0 0 / 50%); }
+#promotion form { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.piece.white { color: #fff; -webkit-text-stroke: 1.5px #222; }
+.piece.black { color: #1b1b1b; -webkit-text-stroke: 1px #777; }
+
+.console {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: .75rem;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.console.turn { border-color: var(--accent); }
+.console label { font-size: 1.1rem; font-weight: 700; }
+.player { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.player.connected { color: var(--accent); }
+.row { display: flex; gap: .5rem; }
+
+.row input {
+  flex: 1;
+  min-width: 0;
+  padding: .6rem;
+  border: 1px solid #7d868e;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem monospace;
+}
+
+.row input::placeholder { color: var(--muted); }
+
+.reply {
+  flex: 1;
+  min-height: 0;
+  margin: .6rem 0 0;
+  overflow-y: auto;
+  font: .875rem/1.45 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+button,
+.buttons a {
+  padding: .6rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #4a5159;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover:enabled,
+.buttons a:hover { filter: brightness(1.15); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
+
+.buttons { display: flex; gap: .5rem; }
+.buttons > button,
+.buttons > a { padding: .35rem .8rem; font-size: .85rem; text-decoration: none; }
+#pause { min-width: 5.2rem; background: var(--accent); color: #14210d; }
+
+/* Ruchy płyną w wierszach; starsze można przewinąć wewnątrz ramki. */
+#moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 1.25rem;
+  height: 4.4rem;
+  margin: 0;
+  padding: .4rem .75rem;
+  overflow-y: auto;
+  border-radius: 6px;
+  background: var(--panel);
+  font: .875rem/1.45 monospace;
+  list-style: none;
+  counter-reset: move;
+}
+
+#moves li { counter-increment: move; }
+#moves li::before { content: counter(move) ". "; color: var(--muted); }
+
+/* Wąski ekran (telefon): pola komend obok siebie nad szachownicą, ruchy pod nią. */
+@media (max-width: 760px) {
+  :root { --board: clamp(200px, min(100dvh - 24.25rem, 100vw - 1rem), 684px); }
+
+  main {
+    grid-template: "white black" 13rem "buttons buttons" auto "status status" auto "board board" auto "moves moves" auto / minmax(0, 1fr) minmax(0, 1fr);
+    gap: .5rem;
+    padding: .5rem;
+  }
+
+  .panel { display: contents; }
+  #console-white { grid-area: white; }
+  #console-black { grid-area: black; }
+  .buttons { grid-area: buttons; }
+  #status { grid-area: status; font-size: 1rem; }
+  #board { grid-area: board; justify-self: center; }
+  #moves { grid-area: moves; height: 3.4rem; }
+  .console { padding: .5rem; }
+  .player { margin-bottom: .3rem; font-size: .8rem; }
+  .row { flex-direction: column; gap: .3rem; }
+  .row input { padding: .5rem; }
+  .row button { padding: .35rem; }
+}
+
+/* Strona info.php */
+.info { max-width: 50rem; margin: 0 auto; padding: 1rem; line-height: 1.55; }
+.info h1 { margin: .5rem 0; font-size: 1.5rem; }
+.info h2 { margin: 1.6rem 0 .4rem; font-size: 1.15rem; }
+.info a { color: #9ecbff; }
+.info code { color: #cfe8c0; }
+.info pre { padding: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 6px; background: var(--panel); font-size: .875rem; }
+.info h3 { margin: 1rem 0 .3rem; font-size: 1rem; }
+.info .copy { user-select: all; }
+.info dt { margin-top: .4rem; font: 700 1rem monospace; }
+.info dd { margin: 0 0 0 1rem; }

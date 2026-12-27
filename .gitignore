@@ -1,0 +1,10 @@
+.env
+*.sqlite
+*.sqlite3
+data/
+logs/
+vendor/
+node_modules/
+.playwright-mcp/
+.claude/settings.local.json
+config.local.php
