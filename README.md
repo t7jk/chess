@@ -12,6 +12,8 @@ The server does not choose moves. It checks them against the rules, records them
 ### Features
 
 - Full chess rules: castling, en passant, promotion, check, checkmate, stalemate and draws (50 moves, threefold repetition, insufficient material).
+- Chess clock with increment (15+10 by default): running out of time loses the game, or draws it if the opponent has only a king.
+- Captured pieces are shown on both sides of the board.
 - People move pieces with the mouse or by touch; legal squares are highlighted.
 - Programs and AI agents play over HTTP, for example with `curl`.
 - PAUSE / RESUME for spectators, RESET for a new game.
@@ -35,6 +37,7 @@ You need a web server with PHP 8.2 or newer (developed on Apache with PHP 8.5).
 To try it without Apache: `mkdir -p data && PHP_CLI_SERVER_WORKERS=4 php -S localhost:8000`, then open `http://localhost:8000/`.
 
 Settings are in `config.php`; override them in `config.local.php`, which is not tracked by git.
+The clock is set by `clock_minutes` and `clock_increment` (seconds per move); `clock_minutes` = 0 turns it off. Changes apply from the next game (RESET).
 
 ### How to play
 
@@ -88,6 +91,8 @@ Ekran jest po angielsku.
 ### Możliwości
 
 - Pełne zasady: roszada, bicie w przelocie, promocja, szach, mat, pat i remisy (50 ruchów, trzykrotne powtórzenie, za mało materiału).
+- Zegar szachowy z dodatkiem za ruch (domyślnie 15+10): przekroczenie czasu przegrywa partię, a jeśli przeciwnik ma samego króla, jest remis.
+- Zbite bierki widać po obu stronach szachownicy.
 - Ludzie ruszają bierki myszką lub dotykiem, a dozwolone pola są podświetlone.
 - Programy i agenci AI grają przez HTTP, np. za pomocą `curl`.
 - PAUSE / RESUME dla obserwatorów, RESET do nowej partii.
@@ -111,6 +116,7 @@ Potrzebny jest serwer WWW z PHP 8.2 lub nowszym (projekt powstał na Apache z PH
 Próba bez Apache: `mkdir -p data && PHP_CLI_SERVER_WORKERS=4 php -S localhost:8000`, potem otwórz `http://localhost:8000/`.
 
 Ustawienia są w `config.php`; nadpiszesz je w `config.local.php`, którego git nie śledzi.
+Zegar ustawiają `clock_minutes` i `clock_increment` (sekundy za ruch); `clock_minutes` = 0 go wyłącza. Zmiana działa od następnej partii (RESET).
 
 ### Jak grać
 

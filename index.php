@@ -17,7 +17,10 @@ $version = fn (string $file) => $file . '?v=' . filemtime(__DIR__ . '/' . $file)
     <div class="panel">
       <?php foreach (['white' => ['White', 'Send_W'], 'black' => ['Black', 'Send_B']] as $color => [$name, $send]) : ?>
       <form class="console" id="console-<?= $color ?>" data-side="<?= $color ?>" autocomplete="off">
-        <label for="command-<?= $color ?>"><?= $name ?></label>
+        <div class="heading">
+          <label for="command-<?= $color ?>"><?= $name ?></label>
+          <span class="clock" id="clock-<?= $color ?>" role="timer" aria-label="Time left: <?= $name ?>">–:––</span>
+        </div>
         <p class="player" id="player-<?= $color ?>">…</p>
         <div class="row">
           <input id="command-<?= $color ?>" name="command" placeholder="Command / help"
@@ -38,7 +41,11 @@ $version = fn (string $file) => $file . '?v=' . filemtime(__DIR__ . '/' . $file)
       <ol id="moves" aria-label="Moves" tabindex="0"></ol>
     </div>
 
-    <div id="board" role="group" aria-label="Chessboard: move with the mouse or a command"></div>
+    <div id="table">
+      <div class="captured" id="captured-white" role="img"></div>
+      <div id="board" role="group" aria-label="Chessboard: move with the mouse or a command"></div>
+      <div class="captured" id="captured-black" role="img"></div>
+    </div>
 
     <dialog id="promotion" aria-label="Choose a piece">
       <form method="dialog">

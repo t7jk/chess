@@ -11,7 +11,7 @@ Partię zaczyna pierwszy ruch białych; nie ma PLAY ani wyboru koloru, gracze um
 - `index.php` + `assets/` strona; co 500 ms pyta `api.php` (format żądań opisany w tym pliku).
 - Ruch myszką (`assets/app.js`) wysyła zwykłą komendę z pola danego koloru; koloru zajętego przez inny komputer myszką ruszyć nie można.
 - `info.php` opis dla programów (curl); po zmianie API lub pól odpowiedzi popraw też tę stronę.
-- `src/Board.php` zasady szachów, `src/Game.php` stan partii, `src/Protocol.php` komendy graczy (opis: stała `HELP`), `src/Room.php` partia + komputery graczy, `src/Visitor.php` IP i program gościa, `src/Store.php` plik z blokadą.
+- `src/Board.php` zasady szachów, `src/Game.php` stan partii, `src/Clock.php` zegar (bez procesu w tle: koniec czasu sprawdza `Game::tick()` przy każdym żądaniu), `src/Protocol.php` komendy graczy (opis: stała `HELP`), `src/Room.php` partia + komputery graczy, `src/Visitor.php` IP i program gościa, `src/Store.php` plik z blokadą.
 - `data/state.json` stan (poza gitem); katalog `data/` musi mieć zapis dla grupy www-data.
 - `config.php` ustawienia; nadpisania w `config.local.php` (poza gitem).
 

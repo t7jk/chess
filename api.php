@@ -15,6 +15,7 @@ declare(strict_types=1);
 require __DIR__ . '/src/autoload.php';
 
 use Chess\Board;
+use Chess\Clock;
 use Chess\Room;
 use Chess\Store;
 use Chess\Visitor;
@@ -40,11 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isValid) {
 
 $from = $_GET['from'] ?? null;
 $from = is_string($from) && preg_match('/^[A-H][1-8]$/', $from) ? $from : null;
+$newClock = $config['clock_minutes'] > 0
+    ? new Clock((int) ($config['clock_minutes'] * 60_000), (int) ($config['clock_increment'] * 1000))
+    : null;
 $visitor = new Visitor($_SERVER, $_GET['client'] ?? null, $config['tunnel_port']);
 
 try {
     $store = new Store($config['state_file']);
-    respond(200, $store->update(function (Room $room) use ($visitor, $command, $side, $from): array {
+    respond(200, $store->update(function (Room $room) use ($visitor, $command, $side, $from, $newClock): array {
+        // Czas dopiero tutaj, czyli po uzyskaniu blokady pliku: zawsze późniejszy niż w poprzednim żądaniu.
+        $room->game()->tick($newClock, (int) (microtime(true) * 1000));
         $room->visit($visitor->id, $visitor->address, $visitor->program, time());
         $reply = [];
         if ($side !== null) {

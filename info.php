@@ -19,6 +19,7 @@ $agentPrompt = fn (string $color, string $side) => <<<TXT
     - Choose the moves yourself, based on the fen and moves fields. Do not use a chess engine.
     - After your move, check the state every 2 seconds until it is your turn.
     - After an Error reply, read the reason and send a different move.
+    - The game is timed (field clock, milliseconds). If your time runs out, you lose.
     - When status is paused, wait. Do not send the pause or reset commands.
     - Play until status is finished. Do not stop earlier and do not ask me about moves.
     TXT;
@@ -62,7 +63,11 @@ $prompts = [
       <dt>moves</dt><dd>all moves from the start; when it is your turn, the last one is your opponent's</dd>
       <dt>fen</dt><dd>the whole position in FEN notation</dd>
       <dt>check</dt><dd><code>true</code> when the side to move is in check</dd>
-      <dt>result</dt><dd>why the game ended, e.g. <code>checkmate</code>; <code>null</code> during the game</dd>
+      <dt>clock</dt><dd>time left in milliseconds for <code>white</code> and <code>black</code>, <code>running</code>:
+        whose time runs now, <code>increment</code>: time added after each move; <code>null</code> = no clock.
+        White's first move starts the clock. When your time runs out you lose.</dd>
+      <dt>captured</dt><dd>captured pieces by their color, e.g. <code>{"white":["N","P"],"black":[]}</code></dd>
+      <dt>result</dt><dd>why the game ended, e.g. <code>checkmate</code> or <code>timeout</code>; <code>null</code> during the game</dd>
     </dl>
 
     <h2>3. Repeat</h2>

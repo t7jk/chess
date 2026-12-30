@@ -5,6 +5,8 @@
 const POLL_MS = 500;
 const GLYPHS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const TEXT_STYLE = '\uFE0E'; // bez tego część systemów rysuje pionka jako emoji
+const PIECE_NAMES = { Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
+const LOW_TIME_MS = 20000; // od tej chwili zegar pokazuje dziesiąte sekundy
 const COLORS = { white: 'White', black: 'Black' };
 
 const byId = (id) => document.getElementById(id);
@@ -19,6 +21,7 @@ const API = 'api.php?client=' + clientId;
 let shownMoves = null; // liczba ruchów na ekranie; null = jeszcze nic nie narysowano
 let shownFen = '';
 let current = null; // ostatni stan z serwera; null = brak połączenia
+let receivedAt = 0; // kiedy przyszedł ostatni stan; od tej chwili zegar liczy strona
 let selection = null; // bierka wybrana myszką, patrz selectPiece()
 let wasDragged = false; // przeciągniętej bierki nie animujemy drugi raz
 
@@ -37,6 +40,14 @@ function buildBoard() {
   }
 }
 
+function createPiece(color, type) {
+  const piece = document.createElement('span');
+  piece.className = 'piece ' + color;
+  piece.dataset.type = type;
+  piece.textContent = GLYPHS[type.toLowerCase()] + TEXT_STYLE;
+  return piece;
+}
+
 function drawPieces(fen) {
   Object.values(squares).forEach((square) => square.replaceChildren());
   fen.split(' ')[0].split('/').forEach((row, i) => {
@@ -46,11 +57,8 @@ function drawPieces(fen) {
         file += Number(char);
         continue;
       }
-      const piece = document.createElement('span');
-      piece.className = 'piece ' + (char === char.toUpperCase() ? 'white' : 'black');
-      piece.dataset.type = char.toUpperCase();
-      piece.textContent = GLYPHS[char.toLowerCase()] + TEXT_STYLE;
-      squares['ABCDEFGH'[file] + (8 - i)].append(piece);
+      const color = char === char.toUpperCase() ? 'white' : 'black';
+      squares['ABCDEFGH'[file] + (8 - i)].append(createPiece(color, char.toUpperCase()));
       file++;
     }
   });
@@ -94,6 +102,41 @@ function markCheckedKing(color) {
   }
 }
 
+// Po lewej zbite białe, po prawej zbite czarne.
+function showCaptured(captured) {
+  for (const [color, types] of Object.entries(captured)) {
+    const tray = byId('captured-' + color);
+    const label = `Captured ${color} pieces: ${types.map((type) => PIECE_NAMES[type]).join(', ') || 'none'}`;
+    if (tray.title === label) continue;
+    tray.title = label;
+    tray.setAttribute('aria-label', label);
+    tray.replaceChildren(...types.map((type) => createPiece(color, type)));
+  }
+}
+
+function clockText(ms) {
+  const pad = (number) => String(number).padStart(2, '0');
+  const seconds = Math.floor(ms / 1000);
+  if (ms < LOW_TIME_MS) return `0:${pad(seconds)}.${Math.floor(ms / 100) % 10}`;
+  const [hours, minutes] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60];
+  return `${hours ? `${hours}:${pad(minutes)}` : minutes}:${pad(seconds % 60)}`;
+}
+
+// Między odpowiedziami serwera czas odlicza strona; o końcu czasu decyduje tylko serwer.
+function showClocks() {
+  if (!current) return;
+  const { clock } = current;
+  for (const side of Object.keys(COLORS)) {
+    const cell = byId('clock-' + side);
+    const isRunning = clock?.running === side;
+    const left = clock ? Math.max(0, clock[side] - (isRunning ? performance.now() - receivedAt : 0)) : null;
+    cell.textContent = left === null ? '–:––' : clockText(left);
+    cell.title = left === null ? 'No clock in this game' : `+${clock.increment / 1000} s after each move`;
+    cell.classList.toggle('running', isRunning);
+    cell.classList.toggle('low', left !== null && left < LOW_TIME_MS);
+  }
+}
+
 function showMoves(moves) {
   const list = byId('moves');
   if (Number(list.dataset.count) === moves.length) return;
@@ -114,7 +157,7 @@ function statusText(state) {
     case 'paused': return `Paused: ${turn}`;
     case 'finished': {
       const winner = state.turn === 'white' ? 'black' : 'white';
-      const suffix = state.result === 'checkmate' ? `, ${COLORS[winner]} wins` : '';
+      const suffix = ['checkmate', 'timeout'].includes(state.result) ? `, ${COLORS[winner]} wins` : '';
       return `Game over: ${state.result}${suffix}`;
     }
     default: return 'Waiting for White\'s first move';
@@ -148,8 +191,11 @@ function showControls(state) {
 
 function show(state) {
   current = state;
+  receivedAt = performance.now();
   byId('board').dataset.movable = canMove(state.turn) ? state.turn : '';
   showBoard(state);
+  showCaptured(state.captured);
+  showClocks();
   showMoves(state.moves);
   showConsoles(state);
   showPlayers(state.players);
@@ -331,4 +377,5 @@ addEventListener('pointerup', onRelease);
 addEventListener('pointercancel', clearSelection);
 
 buildBoard();
+setInterval(showClocks, 100);
 poll();

@@ -77,6 +77,8 @@ final class Room
             'check' => $board->inCheck(),
             'fen' => $board->fen(),
             'moves' => $this->game->moves(),
+            'captured' => $this->game->captured(),
+            'clock' => $this->game->clockView(),
             'players' => array_map(fn (?array $player) => $player === null ? null : [
                 'address' => $player['address'],
                 'program' => $player['program'],
